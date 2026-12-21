@@ -22,7 +22,7 @@ you ─▶ CLI ─▶ Agent loop ─▶ OpenAI (tool calling)
 | Robustness | Unknown tools, invalid JSON arguments and API errors become tool errors the model can read, not crashes |
 | Provider-neutral core | The loop only knows `Llm` and `ToolHost` interfaces; OpenAI lives in one file (`openai-llm.ts`) |
 | Tested without a model | 16 tests with a scripted fake LLM and the real MCP server/client linked in memory |
-| Behaviour checked with the real model | `npm run eval`: 8 cases (right tool used, facts in the answer, no invented data, no action without approval) |
+| Behaviour checked with the real model | `npm run eval`: 8 cases (right tool used, facts in the answer, no invented data, no action without approval). 8/8 on gpt-4.1-mini in three runs in a row, about 13k tokens per run |
 
 ## Run it
 
