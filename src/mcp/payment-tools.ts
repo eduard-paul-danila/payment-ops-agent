@@ -36,7 +36,7 @@ export function registerPaymentTools(server: McpServer, api: PaymentsApi): void 
         provider: provider.optional(),
         limit: z.number().int().min(1).max(100).optional().describe('Default 20'),
       },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) => run(() => api.listPayments(args)),
   );
@@ -49,7 +49,7 @@ export function registerPaymentTools(server: McpServer, api: PaymentsApi): void 
         'One payment and every webhook event received for it, oldest first. ' +
         '`applied: false` means the event arrived out of order and did not change the status.',
       inputSchema: { provider, paymentId: z.string().min(1) },
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     ({ provider, paymentId }) => run(() => api.paymentHistory(provider, paymentId)),
   );
@@ -62,7 +62,7 @@ export function registerPaymentTools(server: McpServer, api: PaymentsApi): void 
         'Outbox messages that could not be published to the message broker after all retries, with the last error. ' +
         'Each one is a payment status change that downstream systems have not received.',
       inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     () => run(() => api.deadLetters()),
   );

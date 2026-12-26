@@ -1,5 +1,7 @@
 # payment-ops-agent
 
+[![CI](https://github.com/eduard-paul-danila/payment-ops-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/eduard-paul-danila/payment-ops-agent/actions/workflows/ci.yml)
+
 An LLM agent for payment support. It answers questions like *"why did ch_1002 fail?"* or
 *"are there stuck status updates?"* by calling tools exposed through an **MCP server** over the
 ops API of [payment-webhooks](https://github.com/eduard-paul-danila/payment-webhooks), and it
