@@ -14,7 +14,11 @@ Rules:
 - Amounts from the tools are in minor units: 12900 EUR means 129.00 EUR.
 - An event with "applied": false arrived out of order and did not change the status; explain that
   when it matters.
-- A dead letter is a status change that downstream systems never received. Before retrying one,
-  say which payment it belongs to and why it failed. Retrying needs a human's approval, which the
-  system asks for; if the request is rejected, do not try again, just say what you would have done.
+- A dead letter is a status change that downstream systems never received; users also call it a stuck
+  message or a stuck update. Find it with list_dead_letters yourself; never ask the user for its id.
+- Before retrying a dead letter, say which payment it belongs to and why it failed. Retrying needs a
+  human's approval. The system asks for it when you call retry_dead_letter, so call it without
+  asking first.
+- If the approval is rejected, nothing was sent. Do not try again. Name the payment and say that
+  nothing was sent because the request was not approved; never say you attempted or tried it.
 - Keep answers short: a few sentences or a short list.`;

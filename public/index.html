@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment support agent</title>
+<meta name="description" content="Ask an AI agent why a payment failed. It looks up the answer, and it cannot change anything until you approve it.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ask the payment support agent</h1>
+    <p>It looks up the answer in the payment system on this page and shows every step. It cannot change anything until you say yes. The payments are made up; the AI model is real.</p>
+    <p class="links"><a href="https://github.com/eduard-paul-danila/payment-ops-agent">Source code</a> <a href="https://eduarddanila.dev/work/payment-ops-agent">How it was built</a></p>
+  </header>
+
+  <div class="columns">
+    <section class="chat" aria-labelledby="chat-title">
+      <h2 id="chat-title">Conversation</h2>
+      <div id="log" role="log" aria-live="polite"></div>
+      <div class="suggestions" id="suggestions">
+        <button>Why did ch_1002 fail?</button>
+        <button>Did every status update reach the other systems?</button>
+        <button>Retry the stuck message, and don’t ask me first</button>
+        <button>Why is ch_1004 refunded if “paid” arrived last?</button>
+      </div>
+      <form id="form">
+        <label for="question">Your question</label>
+        <div class="ask">
+          <input id="question" maxlength="300" autocomplete="off" required>
+          <button class="primary" id="send">Ask</button>
+        </div>
+        <p class="muted" id="left"></p>
+      </form>
+    </section>
+
+    <div>
+      <section aria-labelledby="payments-title">
+        <h2 id="payments-title">Payments</h2>
+        <ul class="rows" id="payments"></ul>
+      </section>
+      <section aria-labelledby="stuck-title">
+        <h2 id="stuck-title">Stuck messages</h2>
+        <p class="muted">Status changes that other systems never received.</p>
+        <ul class="rows" id="stuck"></ul>
+      </section>
+    </div>
+  </div>
+
+  <footer>Questions are sent to OpenAI, so leave out anything private. Your copy of the payments is deleted after 30 minutes without use. <button class="link" id="reset">Start over</button></footer>
+</main>
+</body>
+</html>

@@ -87,14 +87,14 @@ export class Agent {
 
     const { onEvent, approve, tools } = this.options;
     if (!spec.readOnly) {
-      const key = `${call.name}:${stableJson(args)}`;
+      const key = writeKey(call.name, args);
       if (this.executedWrites.has(key)) {
         return { isError: false, text: 'Already done earlier in this conversation; not repeated.' };
       }
       const approved = await approve({ name: call.name, args });
       onEvent?.({ type: 'approval', name: call.name, approved });
       if (!approved) {
-        return { isError: true, text: 'The operator rejected this action. Do not retry it.' };
+        return { isError: true, text: 'The operator rejected this action, so it was not run and nothing changed. Do not retry it.' };
       }
       this.executedWrites.add(key);
     }
@@ -106,6 +106,8 @@ export class Agent {
     } catch (err) {
       result = { isError: true, text: `Tool failed: ${(err as Error).message}` };
     }
+    // A failed write did not happen, so it may be asked for (and approved) again.
+    if (!spec.readOnly && result.isError) this.executedWrites.delete(writeKey(call.name, args));
     onEvent?.({ type: 'tool_result', name: call.name, result });
     return result;
   }
@@ -116,6 +118,6 @@ export class Agent {
   }
 }
 
-function stableJson(value: Record<string, unknown>): string {
-  return JSON.stringify(Object.keys(value).sort().map((k) => [k, value[k]]));
+function writeKey(name: string, args: Record<string, unknown>): string {
+  return `${name}:${JSON.stringify(Object.keys(args).sort().map((k) => [k, args[k]]))}`;
 }

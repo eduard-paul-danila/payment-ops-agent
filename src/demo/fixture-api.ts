@@ -1,9 +1,9 @@
-import type { DeadLetter, Payment, PaymentEventRecord, PaymentFilter, PaymentsApi } from '../src/payments-api.ts';
-import { ApiError } from '../src/payments-api.ts';
+import type { DeadLetter, Payment, PaymentEventRecord, PaymentFilter, PaymentsApi } from '../payments-api.ts';
+import { ApiError } from '../payments-api.ts';
 
 /**
  * A fixed, realistic snapshot of the payment system (the same story as
- * payment-webhooks' scripts/seed-demo.js), so tests and evals are deterministic.
+ * payment-webhooks' scripts/seed-demo.js), so tests and evals are deterministic and every demo visitor starts from the same data.
  */
 export class FixturePaymentsApi implements PaymentsApi {
   readonly retried: string[] = [];

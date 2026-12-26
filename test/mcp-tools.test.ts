@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FixturePaymentsApi } from '../evals/fixture-api.ts';
-import { inMemoryToolHost } from '../evals/in-memory-host.ts';
+import { FixturePaymentsApi } from '../src/demo/fixture-api.ts';
+import { inMemoryToolHost } from '../src/demo/in-memory-host.ts';
 
 describe('payment MCP tools', () => {
   it('publishes four tools and marks only retry_dead_letter as state-changing', async () => {

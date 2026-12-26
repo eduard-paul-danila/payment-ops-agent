@@ -6,9 +6,11 @@ import type { Llm, LlmReply, Message, ToolSpec } from './types.ts';
 export class OpenAiLlm implements Llm {
   private readonly client: OpenAI;
   private readonly model: string;
+  private readonly maxOutputTokens?: number;
 
-  constructor(model = process.env.OPENAI_MODEL ?? 'gpt-4.1-mini', client = new OpenAI()) {
+  constructor(model = process.env.OPENAI_MODEL ?? 'gpt-4.1-mini', client = new OpenAI(), maxOutputTokens?: number) {
     this.model = model;
+    this.maxOutputTokens = maxOutputTokens;
     this.client = client;
   }
 
@@ -16,6 +18,7 @@ export class OpenAiLlm implements Llm {
     const response = await this.client.chat.completions.create({
       model: this.model,
       temperature: 0,
+      max_completion_tokens: this.maxOutputTokens,
       messages: messages.map(toOpenAi),
       tools: tools.map(
         (tool): ChatCompletionTool => ({

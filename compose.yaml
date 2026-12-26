@@ -1,0 +1,27 @@
+# The public demo. Publishes no ports: a reverse proxy on the external "web"
+# network reaches payment-ops-agent:3000. OPENAI_API_KEY comes from .env (see README).
+name: payment-ops-agent
+
+services:
+  app:
+    build: .
+    container_name: payment-ops-agent
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      DEMO_TOKENS_PER_DAY: ${DEMO_TOKENS_PER_DAY:-500000}
+      TRUST_PROXY: "1"
+    networks: [web]
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+
+networks:
+  web:
+    external: true

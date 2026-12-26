@@ -10,6 +10,7 @@
   },
   "scripts": {
     "agent": "node --disable-warning=ExperimentalWarning src/cli.ts",
+    "web": "node --disable-warning=ExperimentalWarning src/web/main.ts",
     "mcp": "node --disable-warning=ExperimentalWarning src/mcp/server.ts",
     "eval": "node --disable-warning=ExperimentalWarning evals/run.ts",
     "test": "node --disable-warning=ExperimentalWarning --test",

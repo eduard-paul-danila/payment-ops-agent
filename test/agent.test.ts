@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Agent } from '../src/agent/agent.ts';
 import type { AgentEvent, Message } from '../src/agent/types.ts';
-import { FixturePaymentsApi } from '../evals/fixture-api.ts';
-import { inMemoryToolHost } from '../evals/in-memory-host.ts';
+import { FixturePaymentsApi } from '../src/demo/fixture-api.ts';
+import { inMemoryToolHost } from '../src/demo/in-memory-host.ts';
 import { call, ScriptedLlm } from './fake-llm.ts';
 
 async function setup(replies: ConstructorParameters<typeof ScriptedLlm>[0], approve = async () => true) {
@@ -83,6 +83,25 @@ describe('Agent', () => {
 
     assert.deepEqual(api.retried, ['dl_7f3a']);
     assert.deepEqual(approvals, ['retry_dead_letter']);
+  });
+
+  it('lets a state-changing call that failed be tried again', async () => {
+    const { agent, api, approvals } = await setup([
+      { toolCalls: [call('retry_dead_letter', { messageId: 'dl_7f3a' }, 'a')] },
+      { toolCalls: [call('retry_dead_letter', { messageId: 'dl_7f3a' }, 'b')] },
+      { content: 'Done.' },
+    ]);
+    const retry = api.retryDeadLetter.bind(api);
+    let failures = 1;
+    api.retryDeadLetter = async (id) => {
+      if (failures-- > 0) throw new Error('broker is down');
+      return retry(id);
+    };
+
+    await agent.ask('Retry it');
+
+    assert.deepEqual(api.retried, ['dl_7f3a']);
+    assert.equal(approvals.length, 2);
   });
 
   it('turns unknown tools and invalid JSON arguments into errors the model can see', async () => {

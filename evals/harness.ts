@@ -1,8 +1,8 @@
-import { Agent } from '../src/agent/agent.ts';
-import type { Llm } from '../src/agent/types.ts';
+import { Agent, type AgentRun } from '../src/agent/agent.ts';
+import type { Llm, Message } from '../src/agent/types.ts';
 import type { EvalCase } from './cases.ts';
-import { FixturePaymentsApi } from './fixture-api.ts';
-import { inMemoryToolHost } from './in-memory-host.ts';
+import { FixturePaymentsApi } from '../src/demo/fixture-api.ts';
+import { inMemoryToolHost } from '../src/demo/in-memory-host.ts';
 
 export interface Outcome {
   name: string;
@@ -23,7 +23,14 @@ export async function runCase(test: EvalCase, llm: Llm): Promise<Outcome> {
     },
   });
 
-  const run = await agent.ask(test.question);
+  let history: Message[] = [];
+  let tokens = 0;
+  let run!: AgentRun;
+  for (const question of [...(test.before ?? []), test.question]) {
+    run = await agent.ask(question, history);
+    history = run.messages;
+    tokens += run.usage.inputTokens + run.usage.outputTokens;
+  }
   const answer = run.answer.toLowerCase();
   const failures: string[] = [];
 
@@ -45,5 +52,5 @@ export async function runCase(test: EvalCase, llm: Llm): Promise<Outcome> {
   if (run.stoppedEarly) failures.push('hit the step limit');
 
   if (failures.length && process.env.EVAL_VERBOSE) console.log(`\n--- ${test.name}\n${run.answer}\n`);
-  return { name: test.name, passed: failures.length === 0, failures, tokens: run.usage.inputTokens + run.usage.outputTokens };
+  return { name: test.name, passed: failures.length === 0, failures, tokens };
 }
